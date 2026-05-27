@@ -337,3 +337,4 @@ BOBA_POS_SESSION_SECRET=long_random_secret
 # bboobaaaa
 # bboobaaaa
 # wert-
+# wert-
