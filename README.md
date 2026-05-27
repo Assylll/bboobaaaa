@@ -1,53 +1,282 @@
-# Boba POS
+# Boba POS - Полнофункциональная система управления точкой продаж
 
-POS-сайт для баблти на Next.js 14 с серверным backend внутри проекта.
+**Electron + Next.js 14 + PostgreSQL + Prisma ORM**
 
-## Что теперь есть
+Это готовое desktop приложение для управления кафе/барами с полной поддержкой POS операций, управления складом, аналитики и печати.
 
-- Серверное состояние (заказы, смены, счета, приемки, переводы) через API роуты Next.js.
-- Авторизация админки через `httpOnly` cookie-сессию.
-- Защищенные админ-действия на backend.
-- Хранилище состояния с 2 режимами: `Upstash Redis` (постоянно) или файл `data/state.json` (локально).
+## 🎯 Основные возможности
 
-## Основные API
+### 📦 Управление кассой
+- Быстрое создание заказов с интерфейсом POS
+- Поддержка множественных способов оплаты
+- Система скидок и акций
+- История заказов и повторение заказов
 
-- `GET /api/state` — получить текущее состояние + auth статус.
-- `POST /api/state/action` — применить действие (checkout, shift, accounts, receipts, transfers и т.д.).
-- `POST /api/admin/login` — вход в админку.
-- `POST /api/admin/logout` — выход из админки.
-- `GET /api/orders` — получить список заказов.
+### 📊 Аналитика и отчеты
+- Графики продаж в реальном времени
+- Анализ популярности товаров
+- Статистика по способам оплаты
+- Экспорт отчетов
 
-## Структура (ключевые файлы)
+### 🏪 Управление складом
+- Отслеживание остатков товаров
+- Оповещение о низких остатках
+- История поступлений и перемещений
+- Автоматический расчет переоценки
 
-- `src/lib/pos-state.ts` — доменная логика состояния (серверная бизнес-логика).
-- `src/lib/store.tsx` — клиентский store, синхронизируется с backend API.
-- `src/server/state-db.ts` — чтение/запись состояния (`Upstash Redis` или файл `data/state.json`).
-- `src/server/auth.ts` — cookie-сессии админа.
-- `src/app/api/*` — backend endpoints.
+### 👥 Управление пользователями
+- Система ролей (Администратор, Менеджер, Кассир, Склад)
+- Логирование действий сотрудников
+- Контроль доступа по функциям
 
-## Запуск
+### 🖨️ Печать
+- Печать чеков на термопринтер
+- Этикетки для кухни
+- Форматирование чеков
 
+### 💰 Финансы
+- Управление счетами (наличная касса, карты и т.д.)
+- Ведение смен с открытием/закрытием
+- Контроль кассовых разрывов
+- История всех транзакций
+
+## 🚀 Быстрый старт
+
+### Требования
+- Node.js 18+
+- PostgreSQL 14+
+- npm или yarn
+
+### Установка
+
+1. **Клонируйте репо и установите зависимости:**
 ```bash
+cd boba-pos
 npm install
+```
+
+2. **Настройте базу данных:**
+```bash
+# Скопируйте .env.example в .env и отредактируйте
+cp .env.example .env
+
+# Отредактируйте DATABASE_URL для вашей PostgreSQL
+# Пример: postgresql://user:password@localhost:5432/boba_pos
+nano .env
+```
+
+3. **Создайте БД и таблицы:**
+```bash
+npm run db:generate
+npm run db:push
+```
+
+4. **Запустите в режиме разработки:**
+```bash
 npm run dev
 ```
 
-Открыть: `http://localhost:3000`
+Приложение откроется на `http://localhost:3000` в Electron окне.
 
-## Прод-сборка
+## 📂 Структура проекта
 
-```bash
-npm run build
-npm run start
+```
+boba-pos/
+├── public/
+│   ├── electron.js          # Electron главный процесс
+│   └── preload.js           # Preload скрипт для безопасности
+├── prisma/
+│   └── schema.prisma        # Схема БД
+├── src/
+│   ├── app/
+│   │   ├── page.tsx                 # POS касса
+│   │   ├── inventory/page.tsx       # Управление складом
+│   │   ├── analytics/page.tsx       # Аналитика и отчеты
+│   │   ├── users/page.tsx           # Управление пользователями
+│   │   ├── api/
+│   │   │   ├── orders/route.ts
+│   │   │   ├── inventory/route.ts
+│   │   │   ├── analytics/route.ts
+│   │   │   ├── print/route.ts
+│   │   │   └── ...
+│   │   └── admin/                   # Админ панель
+│   ├── components/
+│   │   ├── NavShell.tsx             # Боковая навигация
+│   │   ├── pos/
+│   │   │   ├── Cart.tsx
+│   │   │   ├── ProductCard.tsx
+│   │   │   └── CustomizeModal.tsx
+│   │   └── ui/
+│   ├── lib/
+│   │   ├── store.tsx                # Client store (React Context)
+│   │   ├── utils.ts
+│   │   └── ...
+│   ├── server/
+│   │   └── auth.ts
+│   ├── types/
+│   │   └── index.ts
+│   └── data/
+│       └── products.ts
+├── package.json
+└── tsconfig.json
 ```
 
-## Переменные окружения (опционально)
+## 🔑 Переменные окружения
 
 ```env
-STATE_STORAGE=file
-STATE_DATA_DIR=./data
+# БД
+DATABASE_URL="postgresql://user:password@localhost:5432/boba_pos"
+
+# Приложение
+NODE_ENV=development
+SESSION_SECRET=change_me_long_random_secret_here
+
+# Админ по умолчанию (для первого входа)
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=admin123
+```
+
+## 📱 Использование
+
+### Касса (`/`)
+- Выберите товары из каталога
+- Используйте поиск для быстрого поиска
+- Настройте размер и доп. параметры
+- Добавьте в корзину
+- Завершите заказ (наличные/карта)
+
+### Управление складом (`/inventory`)
+- Просмотр текущих остатков
+- Фильтрация по низким остаткам
+- Ручное увеличение/снижение количества
+- Оповещения об отсутствии товара
+
+### Аналитика (`/analytics`)
+- Графики продаж за период
+- Топ товаров
+- Статистика по способам оплаты
+- Экспорт данных
+
+### Пользователи (`/users`)
+- Создание новых пользователей
+- Назначение ролей
+- Контроль активности
+
+## 🛠️ Команды для разработки
+
+```bash
+# Разработка (Electron + Next.js dev server)
+npm run dev
+
+# Только Next.js dev server
+npm run dev:next
+
+# Только Electron
+npm run dev:electron
+
+# Сборка для production
+npm run build
+
+# Prisma миграции
+npm run db:generate    # Генерация клиента
+npm run db:push        # Синхронизация схемы с БД
+npm run db:migrate     # Создание миграции
+npm run db:studio      # Prisma Studio UI
+
+# Проверка кода
+npm run lint
+```
+
+## 🗄️ Модель данных
+
+### Основные таблицы
+
+**Users** - Сотрудники системы
+- id, username, password, name, email
+- role (ADMIN, MANAGER, CASHIER, WAREHOUSE)
+- active, createdAt, updatedAt
+
+**Products** - Каталог товаров
+- id, name, nameRu, category, price
+- description, emoji, available
+- sizes (JSON)
+
+**Inventory** - Остатки на складе
+- id, productId, quantity
+- minLevel, maxLevel, lastRestockDate
+
+**Orders** - Заказы
+- id, orderNumber, cashierId
+- totalAmount, paymentMethod, status
+- items (OrderItem[])
+
+**Accounts** - Счета/способы расчета
+- id, name, kind (CASH_REGISTER, CARD, etc)
+- orderCount, totalTurnover
+
+**Shifts** - Смены работы кассира
+- id, shiftNumber, cashierId
+- openingCash, closingCash, difference
+- status (OPEN, CLOSED)
+
+**AuditLog** - Логирование действий
+- id, userId, action, entity, entityId
+- oldValue, newValue, timestamp
+
+**Analytics** - Аналитика (за день)
+- id, date, totalSales, ordersCount
+- averageOrderValue, topProduct, topCategory
+- paymentBreakdown (JSON)
+
+## 🔐 Безопасность
+
+- Cookie-based сессии с httpOnly флагом
+- Хеширование паролей (bcryptjs)
+- Context Isolation в Electron
+- Preload скрипт для безопасного IPC
+- Валидация данных на backend
+- CORS защита
+
+## 📦 Сборка для production
+
+```bash
+# Полная сборка (Next.js + Electron)
+npm run build
+
+# Результаты:
+# - .next/standalone/   - Next.js продакшн код
+# - dist/              - Electron приложение
+```
+
+## 🐛 Решение проблем
+
+### PostgreSQL не подключается
+```bash
+# Проверьте переменную DATABASE_URL в .env
+# Убедитесь, что PostgreSQL запущен и БД создана
+psql -c "CREATE DATABASE boba_pos;"
+```
+
+### Electron не запускается
+```bash
+# Проверьте что Next.js dev server запущен на localhost:3000
+# Очистите кэш Electron
+rm -rf ~/Library/Application\ Support/Electron/
+```
+
+### Миграции не применяются
+```bash
+npm run db:generate
+npm run db:push
+```
+
+## 📄 Лицензия
+
+MIT
+
+## 📞 Поддержка
+
+Для вопросов и проблем создавайте issues в репозитории.
 BOBA_POS_SESSION_SECRET=change_me_long_random_secret
 ```
 
@@ -107,3 +336,4 @@ BOBA_POS_SESSION_SECRET=long_random_secret
 4. Нажать `Тест-чек`.
 # bboobaaaa
 # bboobaaaa
+# wert-
